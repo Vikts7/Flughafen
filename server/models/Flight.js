@@ -13,6 +13,9 @@ module.exports = (sequelize, DataTypes) => {
 
     economyCapacity: DataTypes.INTEGER,
     businessCapacity: DataTypes.INTEGER,
+
+    initialEconomyCapacity: DataTypes.INTEGER,
+    initialBusinessCapacity: DataTypes.INTEGER,
   });
 
   return Flight;

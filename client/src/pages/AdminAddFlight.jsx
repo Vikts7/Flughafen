@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 
 function AdminAddFlight() {
   const navigate = useNavigate();
-
   const [flight, setFlight] = useState({
     fromLocation: "",
     toLocation: "",
@@ -48,7 +47,7 @@ function AdminAddFlight() {
       });
 
       alert("Flight added successfully!");
-      navigate("/");
+      navigate("/admin");
     } catch (err) {
       alert(
         "Error adding flight: " + (err.response?.data?.message || err.message),
@@ -57,8 +56,22 @@ function AdminAddFlight() {
   };
 
   return (
-    <div style={{ padding: "40px", fontFamily: "Arial, sans-serif" }}>
-      <h2>Add New Flight ✈️</h2>
+    <div
+      style={{
+        width: "100vw",
+        minHeight: "100vh",
+        padding: "50px",
+        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        background: "linear-gradient(135deg, #6a11cb, #2575fc)",
+        color: "white",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      <h2 style={{ fontSize: "2.5rem", marginBottom: "30px" }}>
+        Add New Flight ✈️
+      </h2>
 
       <form
         onSubmit={handleSubmit}
@@ -66,83 +79,75 @@ function AdminAddFlight() {
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
           gap: "15px",
-          maxWidth: "600px",
-          margin: "0 auto",
+          maxWidth: "700px",
+          width: "100%",
+          backgroundColor: "rgba(255,255,255,0.1)",
+          padding: "30px",
+          borderRadius: "20px",
+          boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
         }}
       >
-        <input
-          name="fromLocation"
-          placeholder="From"
-          onChange={handleChange}
-          required
-        />
-        <input
-          name="toLocation"
-          placeholder="To"
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          type="datetime-local"
-          name="departureTime"
-          onChange={handleChange}
-          required
-        />
-        <input
-          type="datetime-local"
-          name="arrivalTime"
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          name="aircraftType"
-          placeholder="Aircraft Type"
-          onChange={handleChange}
-          required
-        />
-        <input
-          name="aircraftNumber"
-          placeholder="Aircraft Number"
-          onChange={handleChange}
-          required
-        />
-        <input
-          name="pilotName"
-          placeholder="Pilot Name"
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          type="number"
-          name="economyCapacity"
-          placeholder="Economy Seats"
-          min={1}
-          onChange={handleChange}
-          required
-        />
-
-        <input
-          type="number"
-          name="businessCapacity"
-          placeholder="Business Seats"
-          min={0}
-          onChange={handleChange}
-          required
-        />
+        {[
+          { name: "fromLocation", placeholder: "From" },
+          { name: "toLocation", placeholder: "To" },
+          {
+            name: "departureTime",
+            type: "datetime-local",
+            placeholder: "Departure",
+          },
+          {
+            name: "arrivalTime",
+            type: "datetime-local",
+            placeholder: "Arrival",
+          },
+          { name: "aircraftType", placeholder: "Aircraft Type" },
+          { name: "aircraftNumber", placeholder: "Aircraft Number" },
+          { name: "pilotName", placeholder: "Pilot Name" },
+          {
+            name: "economyCapacity",
+            type: "number",
+            placeholder: "Economy Seats",
+            min: 1,
+          },
+          {
+            name: "businessCapacity",
+            type: "number",
+            placeholder: "Business Seats",
+            min: 0,
+          },
+        ].map((field, i) => (
+          <input
+            key={i}
+            name={field.name}
+            type={field.type || "text"}
+            placeholder={field.placeholder}
+            min={field.min}
+            onChange={handleChange}
+            required
+            style={{
+              padding: "10px",
+              borderRadius: "10px",
+              border: "none",
+              fontSize: "1rem",
+            }}
+          />
+        ))}
 
         <button
           type="submit"
           style={{
             gridColumn: "span 2",
-            padding: "10px",
+            padding: "12px",
             backgroundColor: "#007bff",
             color: "white",
             border: "none",
-            borderRadius: "5px",
+            borderRadius: "10px",
+            fontSize: "1rem",
+            cursor: "pointer",
+            transition: "0.3s",
           }}
+          onMouseEnter={(e) => (e.target.style.backgroundColor = "#0056b3")}
+          onMouseLeave={(e) => (e.target.style.backgroundColor = "#007bff")}
         >
           Add Flight
         </button>

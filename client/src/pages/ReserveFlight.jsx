@@ -63,7 +63,14 @@ function ReserveFlight() {
       navigate(`/flights/${id}`);
     } catch (err) {
       console.error(err);
-      alert("Reservation failed");
+
+      if (err.response?.data?.errors) {
+        alert(err.response.data.errors.join("\n"));
+      } else if (err.response?.data?.message) {
+        alert(err.response.data.message);
+      } else {
+        alert("Reservation failed");
+      }
     }
   };
 

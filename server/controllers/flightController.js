@@ -1,4 +1,5 @@
 const { Flight, Reservation, Passenger, User } = require("../models");
+const { Op } = require("sequelize"); // Import operators
 
 exports.getFlights = async (req, res) => {
   try {
@@ -6,8 +7,13 @@ exports.getFlights = async (req, res) => {
 
     const offset = (page - 1) * limit;
     const where = {};
-    if (from) where.fromLocation = from;
-    if (to) where.toLocation = to;
+
+    if (from) {
+      where.fromLocation = { [Op.iLike]: `%${from}%` }; // case-insensitive search
+    }
+    if (to) {
+      where.toLocation = { [Op.iLike]: `%${to}%` };
+    }
 
     const flights = await Flight.findAndCountAll({
       where,
@@ -29,7 +35,11 @@ exports.getFlights = async (req, res) => {
 
 exports.createFlight = async (req, res) => {
   try {
-    const flight = await Flight.create(req.body);
+    const flight = await Flight.create({
+      ...req.body,
+      initialEconomyCapacity: req.body.economyCapacity,
+      initialBusinessCapacity: req.body.businessCapacity,
+    });
     res.json(flight);
   } catch (error) {
     console.log(error);
@@ -41,6 +51,17 @@ exports.getOne = async (req, res) => {
   try {
     const { id } = req.params;
 
+    const includeReservations = req.user
+      ? [
+          {
+            model: Reservation,
+            as: "reservations", // must match Flight.hasMany(Reservation, { as: "reservations" })
+            include: [
+              { model: Passenger, as: "passengers" }, // must match Reservation.hasMany(Passenger, { as: "passengers" })
+            ],
+          },
+        ]
+      : [];
     const flight = await Flight.findOne({
       where: { id },
       include: [
@@ -62,19 +83,21 @@ exports.getOne = async (req, res) => {
     if (!flight) return res.status(404).json({ message: "Flight not found" });
 
     // Calculate reserved seats
-    let reservedEconomy = 0;
-    let reservedBusiness = 0;
-    flight.reservations.forEach((reservation) => {
-      reservation.passengers.forEach((p) => {
-        if (p.ticketType === "economy") reservedEconomy++;
-        if (p.ticketType === "business") reservedBusiness++;
-      });
-    });
+    // let reservedEconomy = 0;
+    // let reservedBusiness = 0;
+    // flight.reservations.forEach((reservation) => {
+    //   reservation.passengers.forEach((p) => {
+    //     if (p.ticketType === "economy") reservedEconomy++;
+    //     if (p.ticketType === "business") reservedBusiness++;
+    //   });
+    // });
 
     const flightData = {
       ...flight.toJSON(),
-      economyCapacity: flight.economyCapacity - reservedEconomy,
-      businessCapacity: flight.businessCapacity - reservedBusiness,
+      economyRemaining: flight.economyCapacity,
+      businessRemaining: flight.businessCapacity,
+      economyTotal: flight.initialEconomyCapacity,
+      businessTotal: flight.initialBusinessCapacity,
     };
 
     res.json(flightData);

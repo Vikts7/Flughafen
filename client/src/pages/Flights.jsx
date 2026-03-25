@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/api";
+import planeImage from "../images/plane.jpg";
 
 function Flights() {
   const [flights, setFlights] = useState([]);
@@ -28,24 +29,57 @@ function Flights() {
   };
   const token = localStorage.getItem("token");
   return (
-    <div style={{ padding: "30px" }}>
+    <div
+      style={{
+        padding: "30px",
+        backgroundColor: "skyblue",
+        minHeight: "100vh",
+        minWidth: "100vw",
+      }}
+    >
       <h1>Flights</h1>
 
       {/* FILTER */}
-      <div style={{ marginBottom: "20px" }}>
+      <div style={{ marginBottom: "20px", display: "flex", gap: "10px" }}>
         <input
           placeholder="From"
           value={from}
           onChange={(e) => setFrom(e.target.value)}
+          style={{
+            padding: "8px",
+            backgroundColor: "white", // White background
+            color: "black", // Black text
+            border: "1px solid gray",
+            borderRadius: "5px",
+          }}
         />
 
         <input
           placeholder="To"
           value={to}
           onChange={(e) => setTo(e.target.value)}
+          style={{
+            padding: "8px",
+            backgroundColor: "white", // White background
+            color: "black", // Black text
+            border: "1px solid gray",
+            borderRadius: "5px",
+          }}
         />
 
-        <button onClick={handleSearch}>Search</button>
+        <button
+          onClick={handleSearch}
+          style={{
+            padding: "8px 12px",
+            borderRadius: "5px",
+            border: "none",
+            backgroundColor: "#333",
+            color: "white",
+            cursor: "pointer",
+          }}
+        >
+          Search
+        </button>
       </div>
 
       {/* PAGE SIZE */}
@@ -62,30 +96,39 @@ function Flights() {
       </div>
 
       {/* FLIGHTS LIST */}
-      {flights.length === 0 ? (
-        <p>No flights found.</p>
-      ) : (
-        flights.map((f) => (
-          <div
-            key={f.id}
-            style={{
-              border: "1px solid gray",
-              padding: "15px",
-              marginTop: "15px",
-            }}
-          >
-            <h3>
-              {f.fromLocation} → {f.toLocation}
-            </h3>
-            <p>Departure: {new Date(f.departureTime).toLocaleString()}</p>
-            <p>Aircraft: {f.aircraftType}</p>
-            <Link to={`/flights/${f.id}`}>View Details</Link>
-            <br />
-            {token && <Link to={`/reserve/${f.id}`}>Reserve</Link>}
-          </div>
-        ))
-      )}
-
+      <div style={{ display: "grid", gap: "20px" }}>
+        {flights.length === 0 ? (
+          <p>No flights found.</p>
+        ) : (
+          flights.map((f) => (
+            <div
+              key={f.id}
+              style={{
+                borderRadius: "12px",
+                overflow: "hidden",
+                boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+                backgroundImage: `url(${planeImage})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+                color: "#fff",
+                padding: "20px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+              }}
+            >
+              <h3>
+                {f.fromLocation} → {f.toLocation}
+              </h3>
+              <p>Departure: {new Date(f.departureTime).toLocaleString()}</p>
+              <p>Aircraft: {f.aircraftType}</p>
+              <Link to={`/flights/${f.id}`}>View Details</Link>
+              <br />
+              {token && <Link to={`/reserve/${f.id}`}>Reserve</Link>}
+            </div>
+          ))
+        )}
+      </div>
       {/* PAGINATION */}
       <div style={{ marginTop: "20px" }}>
         <button disabled={page === 1} onClick={() => setPage(page - 1)}>

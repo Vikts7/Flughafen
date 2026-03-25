@@ -13,7 +13,6 @@ function AdminUsers() {
   const [firstNameFilter, setFirstNameFilter] = useState("");
   const [lastNameFilter, setLastNameFilter] = useState("");
 
-  // Load users whenever page, limit, or filters change
   useEffect(() => {
     const query = new URLSearchParams({
       page,
@@ -40,43 +39,79 @@ function AdminUsers() {
     lastNameFilter,
   ]);
 
-  // Handle search: reset page to 1 so filters are applied from first page
-  const handleSearch = () => setPage(1);
-
   return (
-    <div style={{ padding: "30px" }}>
-      <h2>All Users</h2>
+    <div
+      style={{
+        width: "100vw",
+        minHeight: "100vh",
+        padding: "50px",
+        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        background: "linear-gradient(135deg, #6a11cb, #2575fc)",
+        color: "white",
+      }}
+    >
+      <h2 style={{ fontSize: "2rem", marginBottom: "30px" }}>All Users</h2>
 
       {/* FILTERS */}
       <div
         style={{
           display: "flex",
           gap: "10px",
-          marginBottom: "20px",
           flexWrap: "wrap",
+          marginBottom: "20px",
         }}
       >
-        <input
-          placeholder="Email"
-          value={emailFilter}
-          onChange={(e) => setEmailFilter(e.target.value)}
-        />
-        <input
-          placeholder="Username"
-          value={usernameFilter}
-          onChange={(e) => setUsernameFilter(e.target.value)}
-        />
-        <input
-          placeholder="First Name"
-          value={firstNameFilter}
-          onChange={(e) => setFirstNameFilter(e.target.value)}
-        />
-        <input
-          placeholder="Last Name"
-          value={lastNameFilter}
-          onChange={(e) => setLastNameFilter(e.target.value)}
-        />
-        <button onClick={handleSearch}>Search</button>
+        {[
+          {
+            value: emailFilter,
+            setter: setEmailFilter,
+            placeholder: "Email",
+          },
+          {
+            value: usernameFilter,
+            setter: setUsernameFilter,
+            placeholder: "Username",
+          },
+          {
+            value: firstNameFilter,
+            setter: setFirstNameFilter,
+            placeholder: "First Name",
+          },
+          {
+            value: lastNameFilter,
+            setter: setLastNameFilter,
+            placeholder: "Last Name",
+          },
+        ].map((f, i) => (
+          <input
+            key={i}
+            placeholder={f.placeholder}
+            value={f.value}
+            onChange={(e) => f.setter(e.target.value)}
+            style={{
+              padding: "8px",
+              borderRadius: "8px",
+              border: "none",
+              flex: "1 1 150px",
+            }}
+          />
+        ))}
+        <button
+          onClick={() => setPage(1)}
+          style={{
+            padding: "10px 15px",
+            borderRadius: "8px",
+            border: "none",
+            backgroundColor: "#007bff",
+            color: "white",
+            cursor: "pointer",
+            transition: "0.3s",
+          }}
+          onMouseEnter={(e) => (e.target.style.backgroundColor = "#0056b3")}
+          onMouseLeave={(e) => (e.target.style.backgroundColor = "#007bff")}
+        >
+          Search
+        </button>
       </div>
 
       {/* PAGE SIZE */}
@@ -85,6 +120,7 @@ function AdminUsers() {
         <select
           value={limit}
           onChange={(e) => setLimit(Number(e.target.value))}
+          style={{ padding: "5px 10px", borderRadius: "8px", border: "none" }}
         >
           <option value={10}>10</option>
           <option value={25}>25</option>
@@ -96,49 +132,84 @@ function AdminUsers() {
       {users.length === 0 ? (
         <p>No users found.</p>
       ) : (
-        users.map((user) => (
-          <div
-            key={user.id}
-            style={{
-              border: "1px solid gray",
-              padding: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <p>
-              <strong>Username:</strong> {user.username}
-            </p>
-            <p>
-              <strong>Email:</strong> {user.email}
-            </p>
-            <p>
-              <strong>Name:</strong> {user.firstName} {user.lastName}
-            </p>
-            <p>
-              <strong>Role:</strong> {user.role}
-            </p>
-            <p>
-              <strong>EGN:</strong> {user.egn}
-            </p>
-            <p>
-              <strong>Address:</strong> {user.address}
-            </p>
-            <p>
-              <strong>Phone:</strong> {user.phone}
-            </p>
-          </div>
-        ))
+        <div style={{ display: "grid", gap: "15px" }}>
+          {users.map((user) => (
+            <div
+              key={user.id}
+              style={{
+                backgroundColor: "rgba(255,255,255,0.1)",
+                padding: "15px",
+                borderRadius: "15px",
+                boxShadow: "0 5px 15px rgba(0,0,0,0.2)",
+              }}
+            >
+              <p>
+                <strong>Username:</strong> {user.username}
+              </p>
+              <p>
+                <strong>Email:</strong> {user.email}
+              </p>
+              <p>
+                <strong>Name:</strong> {user.firstName} {user.lastName}
+              </p>
+              <p>
+                <strong>Role:</strong> {user.role}
+              </p>
+              <p>
+                <strong>EGN:</strong> {user.egn}
+              </p>
+              <p>
+                <strong>Address:</strong> {user.address}
+              </p>
+              <p>
+                <strong>Phone:</strong> {user.phone}
+              </p>
+            </div>
+          ))}
+        </div>
       )}
 
       {/* PAGINATION */}
-      <div style={{ marginTop: "20px" }}>
-        <button disabled={page === 1} onClick={() => setPage(page - 1)}>
+      <div
+        style={{
+          marginTop: "30px",
+          display: "flex",
+          alignItems: "center",
+          gap: "10px",
+        }}
+      >
+        <button
+          disabled={page === 1}
+          onClick={() => setPage(page - 1)}
+          style={{
+            padding: "8px 12px",
+            borderRadius: "8px",
+            border: "none",
+            backgroundColor: page === 1 ? "gray" : "#007bff",
+            color: "white",
+            cursor: page === 1 ? "not-allowed" : "pointer",
+          }}
+        >
           Prev
         </button>
-        <span style={{ margin: "0 10px" }}>Page {page}</span>
+        <span>
+          Page {page} of {totalPages}
+        </span>
         <button
           disabled={page === totalPages || totalPages === 0}
           onClick={() => setPage(page + 1)}
+          style={{
+            padding: "8px 12px",
+            borderRadius: "8px",
+            border: "none",
+            backgroundColor:
+              page === totalPages || totalPages === 0 ? "gray" : "#007bff",
+            color: "white",
+            cursor:
+              page === totalPages || totalPages === 0
+                ? "not-allowed"
+                : "pointer",
+          }}
         >
           Next
         </button>

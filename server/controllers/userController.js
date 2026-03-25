@@ -65,7 +65,9 @@ exports.login = async (req, res) => {
     return res.status(400).json({ message: "Wrong password" });
   }
 
-  const token = jwt.sign({ id: user.id, role: user.role }, "SECRET_KEY");
+  const token = jwt.sign({ id: user.id, role: user.role }, "SECRET_KEY", {
+    expiresIn: "1h",
+  });
 
   // Send back token, role, and user info
   res.json({
