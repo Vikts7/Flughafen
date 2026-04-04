@@ -82,7 +82,6 @@ exports.createReservation = async (req, res) => {
         <tr>
           <td>${idx + 1}</td>
           <td>${p.firstName} ${p.middleName || ""} ${p.lastName}</td>
-          <td>${p.egn}</td>
           <td>${p.nationality}</td>
           <td>${p.phone}</td>
           <td>${p.ticketType}</td>
@@ -107,7 +106,6 @@ exports.createReservation = async (req, res) => {
               <tr>
                 <th>#</th>
                 <th>Name</th>
-                <th>EGN</th>
                 <th>Nationality</th>
                 <th>Phone</th>
                 <th>Ticket</th>
