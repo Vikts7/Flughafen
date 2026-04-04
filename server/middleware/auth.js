@@ -9,7 +9,7 @@ exports.verifyToken = (req, res, next) => {
   if (!token) return res.status(401).json({ message: "Token missing" });
 
   try {
-    const decoded = jwt.verify(token, "SECRET_KEY"); // jwt.verify хвърля грешка ако е изтекъл
+    const decoded = jwt.verify(token, "SECRET_KEY");
     req.user = decoded;
     next();
   } catch (err) {
